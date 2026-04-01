@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>寶寶發展追蹤｜個人化里程碑</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;600&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F4EF;
+    --surface: #FFFFFF;
+    --surface2: #F2EDE6;
+    --ink: #1C1712;
+    --ink-soft: #4A4238;
+    --ink-faint: #9A8E82;
+    --border: #E0D8CE;
+    --accent: #D4581A;
+    --accent-pale: #FBF0EA;
+    --accent-mid: #E8895C;
+    --green: #2E6B3E;
+    --green-pale: #EBF4EE;
+    --green-border: #B8D9C0;
+    --blue: #1E4D82;
+    --blue-pale: #EAF0F9;
+    --blue-border: #B5CCE8;
+    --gold: #8A6420;
+    --gold-pale: #F7F0E2;
+    --gold-border: #D9C898;
+    --purple: #5A3878;
+    --purple-pale: #F2ECF9;
+    --purple-border: #CAB8E2;
+    --teal: #1E6B6B;
+    --teal-pale: #E6F4F4;
+    --teal-border: #9FD0D0;
+    --shadow: 0 2px 12px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ─── SETUP SCREEN ─── */
+  #setup-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  .setup-card {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 48px 44px;
+    max-width: 440px;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .setup-icon {
+    font-size: 52px;
+    margin-bottom: 24px;
+    display: block;
+    animation: bounce 2s ease infinite;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .setup-card h1 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--ink);
+  }
+  .setup-card p {
+    font-size: 14px;
+    color: var(--ink-faint);
+    line-height: 1.7;
+    margin-bottom: 36px;
+  }
+
+  .input-group {
+    text-align: left;
+    margin-bottom: 20px;
+  }
+  .input-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+  }
+  .input-group input[type="text"],
+  .input-group input[type="date"] {
+    width: 100%;
+    padding: 13px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input-group input:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 15px;
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    border-radius: 12px;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 8px;
+  }
+  .btn-primary:hover { background: var(--accent); }
+  .btn-primary:active { transform: scale(0.98); }
+
+  /* ─── MAIN APP ─── */
+  #app-screen { display: none; }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-left { flex: 1; }
+  .topbar-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--accent-mid);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .topbar-name {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .age-badge {
+    background: var(--accent);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 50px;
+    text-align: center;
+  }
+  .age-badge .age-main {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .age-badge .age-sub {
+    font-size: 10px;
+    opacity: 0.85;
+    margin-top: 2px;
+    letter-spacing: 0.05em;
+  }
+  .topbar-change {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.7);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .topbar-change:hover { border-color: white; color: white; }
+
+  /* CONTENT */
+  .content { padding: 28px 32px; max-width: 900px; }
+
+  /* PROGRESS STRIP */
+  .progress-strip {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .progress-info { flex: 1; min-width: 200px; }
+  .progress-info h2 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 17px;
+    margin-bottom: 6px;
+  }
+  .progress-info p {
+    font-size: 13px;
+    color: var(--ink-faint);
+    line-height: 1.6;
+  }
+  .progress-bar-wrap {
+    flex: 2;
+    min-width: 200px;
+  }
+  .progress-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-faint);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 6px;
+  }
+  .progress-bar-track {
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--accent));
+    border-radius: 99px;
+    transition: width 1s ease;
+  }
+
+  /* CURRENT WEEK TODO */
+  .section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .todo-card {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+  .todo-card h3 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 18px;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+  .todo-card .todo-subtitle {
+    font-size: 13px;
+    color: var(--ink-faint);
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+
+  .domain-section { margin-bottom: 18px; }
+  .domain-section:last-child { margin-bottom: 0; }
+
+  .domain-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .domain-pip {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .todo-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    margin-bottom: 4px;
+    transition: background 0.15s;
+    cursor: pointer;
+    user-select: none;
+  }
+  .todo-item:hover { background: var(--surface2); }
+  .todo-item.done { opacity: 0.45; }
+
+  .todo-checkbox {
+    width: 20px; height: 20px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    margin-top: 1px;
+  }
+  .todo-item.done .todo-checkbox {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+  }
+  .todo-item.done .todo-checkbox::after { content: '✓'; font-size: 12px; }
+
+  .todo-text {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+  .todo-item.done .todo-text { text-decoration: line-through; color: var(--ink-faint); }
+
+  /* ALERT */
+  .alert-strip {
+    background: var(--accent-pale);
+    border: 1px solid #F0C8B5;
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: var(--accent);
+    line-height: 1.7;
+    margin-bottom: 20px;
+    display: none;
+  }
+  .alert-strip.visible { display: block; }
+
+  /* UPCOMING */
+  .upcoming-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .upcoming-card {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    border-top: 3px solid var(--border);
+    transition: transform 0.15s;
+  }
+  .upcoming-card:hover { transform: translateY(-2px); }
+  .upcoming-card .uc-month {
+    font-family: 'DM Mono', monospace;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .upcoming-card .uc-label {
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-bottom: 12px;
+  }
+  .upcoming-card ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .upcoming-card ul li {
+    font-size: 12px;
+    color: var(--ink-soft);
+    padding-left: 12px;
+    position: relative;
+    line-height: 1.55;
+  }
+  .upcoming-card ul li::before {
+    content: '·';
+    position: absolute;
+    left: 0;
+    color: var(--ink-faint);
+  }
+
+  /* RESET */
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--ink-faint);
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-family: 'Noto Sans TC', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: block;
+    margin: 0 auto 40px;
+  }
+  .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ANIM */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeUp 0.4s ease both; }
+
+  @media (max-width: 600px) {
+    .topbar { padding: 16px 20px; gap: 12px; }
+    .content { padding: 20px 16px; }
+    .progress-strip { flex-direction: column; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── SETUP SCREEN ── -->
+<div id="setup-screen">
+  <div class="setup-card">
+    <span class="setup-icon">🌱</span>
+    <h1>寶寶發展追蹤</h1>
+    <p>輸入寶寶的姓名與出生日期，每次打開都會根據<strong>實際月齡與週數</strong>顯示當前發展任務清單。</p>
+    <div class="input-group">
+      <label>寶寶的名字</label>
+      <input type="text" id="baby-name-input" placeholder="例：小橘子" maxlength="20">
+    </div>
+    <div class="input-group">
+      <label>出生日期</label>
+      <input type="date" id="birth-date-input">
+    </div>
+    <button class="btn-primary" onclick="saveAndStart()">開始追蹤 →</button>
+  </div>
+</div>
+
+<!-- ── MAIN APP ── -->
+<div id="app-screen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-label">Baby Development Tracker</div>
+      <div class="topbar-name" id="display-name">寶寶</div>
+    </div>
+    <div class="age-badge">
+      <div class="age-main" id="display-age">0m 0w</div>
+      <div class="age-sub" id="display-age-exact">0個月 0週</div>
+    </div>
+    <button class="topbar-change" onclick="changeProfile()">更改資料</button>
+  </div>
+
+  <div class="content">
+
+    <!-- PROGRESS -->
+    <div class="progress-strip fade-in">
+      <div class="progress-info">
+        <h2 id="current-stage-label">新生兒期</h2>
+        <p id="progress-desc">距離下一個發展階段還有 — 天</p>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-label">
+          <span>出生</span>
+          <span id="bar-mid">12個月</span>
+          <span>24個月</span>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERT -->
+    <div class="alert-strip" id="alert-strip"></div>
+
+    <!-- CURRENT TODO -->
+    <div class="section-title">本週發展任務清單</div>
+    <div class="todo-card fade-in" id="todo-card">
+      <h3 id="todo-title">載入中…</h3>
+      <p class="todo-subtitle" id="todo-subtitle"></p>
+      <div id="todo-domains"></div>
+    </div>
+
+    <!-- UPCOMING -->
+    <div class="section-title" id="upcoming-title">即將到來的里程碑</div>
+    <div class="upcoming-grid" id="upcoming-grid"></div>
+
+    <button class="reset-btn" onclick="resetChecks()">重設勾選狀態</button>
+  </div>
+</div>
+
+<script>
+// ────────────────────────────────────────────────
+// DATA
+// ────────────────────────────────────────────────
+const MILESTONES = [
+  {
+    monthStart: 0, monthEnd: 1,
+    label: "新生兒期", stageLabel: "新生兒 0–4週",
+    domains: {
+      gross:    ["仰臥時頭可短暫轉向側面以保持呼吸道暢通","四肢呈屈曲姿勢，具備原始反射（抓握、驚嚇、踏步）","俯臥時下巴可短暫離床"],
+      fine:     ["手掌碰觸即出現抓握反射","對放入手中的物件有短暫握持"],
+      language: ["以哭泣作為主要溝通方式","對突然的聲音有驚嚇或眨眼反應","發出細小喉音或咕嚕聲"],
+      cognitive:["短暫注視距離 20–30 cm 的人臉","對光線有瞳孔及眨眼反射","偏好高對比圖案（黑白）"],
+      social:   ["對人臉有短暫凝視","被抱起或哺乳後可平靜下來","偏好人聲勝於其他聲音"]
+    },
+    alert: null
+  },
+  {
+    monthStart: 1, monthEnd: 3,
+    label: "2個月", stageLabel: "1–2個月",
+    domains: {
+      gross:    ["俯臥時頭可抬起約45度並維持數秒","腿部踢踹動作增加且較有力","拉坐時頭部稍可控制（仍有落後）"],
+      fine:     ["手不再總是握拳，偶爾張開","手指可短暫接觸眼前物品"],
+      language: ["出現「咕咕聲」（cooing）：母音類發音如『啊』『喔』","哭泣開始分化（餓哭與不舒服哭有所不同）","對說話聲音有轉頭反應"],
+      cognitive:["開始追視移動物體約90–180度","對熟悉臉孔有認知反應","開始區辨顏色對比"],
+      social:   ["出現社交性微笑（回應他人微笑而笑）","目光接觸時間延長","對照顧者的臉有明顯偏好"]
+    },
+    alert: "2個月仍無社交性微笑、不追視物體，建議評估。"
+  },
+  {
+    monthStart: 3, monthEnd: 5,
+    label: "4個月", stageLabel: "3–4個月",
+    domains: {
+      gross:    ["俯臥時頭可穩定抬起90度，以前臂撐起胸部","仰臥時嘗試抬頭看自己的腳","拉坐時頭部不再落後，可與身體保持一直線"],
+      fine:     ["雙手可在中線合在一起玩","伸手搆向眼前的物品","將物品放入口中探索"],
+      language: ["發聲增加，開始出現笑聲","發出連續母音串『啊——啊』","對自己的名字有反應（轉向）"],
+      cognitive:["追視360度環形移動","對消失物品有短暫驚訝（物體恆存初步）","偏好複雜圖案勝於單純圖案"],
+      social:   ["對主要照顧者微笑並主動發聲互動","鏡子前有興趣反應","不高興時以哭泣或轉頭表達"]
+    },
+    alert: "4個月仍不追視、不微笑、俯臥無法撐頭，需轉介評估。"
+  },
+  {
+    monthStart: 5, monthEnd: 7,
+    label: "6個月", stageLabel: "5–6個月",
+    domains: {
+      gross:    ["俯臥時雙手撐起，胸腹離地","可翻身：仰臥→俯臥（雙向）","在支撐下可短暫坐立（tripod坐姿）","扶腋下站立時雙腿可承重片刻"],
+      fine:     ["以整手掌抓握玩具","雙手分別握物，可換手","伸手抓物準確度提升"],
+      language: ["發出輔音+母音音節：『巴』『嗯嗯』","對自己名字有明確回頭反應","聲音音調變化豐富"],
+      cognitive:["開始尋找掉落的物品","對新玩具有探索行為（翻轉、敲打、放口）","認識熟悉與陌生的臉孔差異"],
+      social:   ["出現陌生人焦慮的初期跡象","在照顧者面前表現更活潑","喜歡社交遊戲如躲貓貓"]
+    },
+    alert: null
+  },
+  {
+    monthStart: 7, monthEnd: 10,
+    label: "9個月", stageLabel: "7–9個月",
+    domains: {
+      gross:    ["可獨立坐穩，雙手自由操作玩具","腹部或四肢爬行（個體差異大）","扶物站立，並可側移步伐","從坐姿拉扶東西站起來"],
+      fine:     ["出現拇指與食指鉗形抓握（初步）","雙手可互敲玩具","將物品有意識地放入容器"],
+      language: ["出現重複音節：『媽媽』『爸爸』（未必有指稱意義）","模仿大人說話的聲調","對『不可以』等詞有初步理解"],
+      cognitive:["物體恆存：會找被布蓋住的玩具","因果關係：重複動作以引起結果","模仿簡單動作（拍手、揮手）"],
+      social:   ["明顯陌生人焦慮，黏著主要照顧者","共同注意力初現：順著他人手指方向看","以手勢表達需求（伸手要抱）"]
+    },
+    alert: "9個月不會坐、不用雙手操作玩具、無聲音模仿，需盡快評估。"
+  },
+  {
+    monthStart: 10, monthEnd: 13,
+    label: "12個月", stageLabel: "10–12個月",
+    domains: {
+      gross:    ["可獨立站立數秒","扶物或單手扶持行走","部分孩子開始獨立行走（±3個月屬正常範圍）","從站姿蹲下再站起"],
+      fine:     ["精確鉗形抓握（拇食指尖對尖）","以食指戳點物品","模仿放東西入瓶、疊積木2塊"],
+      language: ["有意義地說出第一個詞","理解10–20個常用詞彙","以手勢配合聲音表達（揮手再見、指物）"],
+      cognitive:["理解物體恆存：找藏起來的玩具","模仿新動作（梳頭、用杯子喝水）","功能性玩具使用（推車子、對電話說話）"],
+      social:   ["出現分離焦慮高峰","共同注意力：以手指物並看照顧者確認","模仿其他兒童的行為"]
+    },
+    alert: "12個月不會爬、不站、無任何詞彙或手勢溝通，需轉介職能治療師。"
+  },
+  {
+    monthStart: 13, monthEnd: 16,
+    label: "15個月", stageLabel: "13–15個月",
+    domains: {
+      gross:    ["獨立行走穩定，跌倒次數減少","可蹲下撿物再站起","可推拉玩具行走","爬樓梯（需大人扶持，雙腳同一階）"],
+      fine:     ["疊積木2–3塊","自發塗鴉（握筆塗抹紙張）","翻書頁（可能一次翻多頁）","將小物放入瓶中再倒出"],
+      language: ["詞彙量約4–6個有意義單詞","理解簡單的一步驟指令：『把球給我』","以手指向感興趣的物品"],
+      cognitive:["模仿延遲性動作","了解物品的功能性使用","開始假裝遊戲（餵娃娃喝水）"],
+      social:   ["對照顧者情緒有反應（看臉色決定是否前進）","對其他兒童感興趣但主要平行遊戲","開始出現固執或發脾氣行為"]
+    },
+    alert: null
+  },
+  {
+    monthStart: 16, monthEnd: 19,
+    label: "18個月", stageLabel: "16–18個月",
+    domains: {
+      gross:    ["獨立行走穩定，可小跑步","可坐在小椅子上","扶欄杆爬樓梯（雙腳同一階）","可踢靜止的球"],
+      fine:     ["疊積木3–4塊","握筆模仿畫直線","翻書頁較準確","可自行用湯匙舀食物（灑落多）"],
+      language: ["詞彙量至少10個有意義單詞","開始出現兩詞組合的前驅","指認身體部位2–4個","理解兩步驟指令"],
+      cognitive:["假裝遊戲擴展（用積木當電話）","配對相同的物品或圖片","理解因果關係（按開關→燈亮）"],
+      social:   ["分離焦慮仍可能存在但調適改善","對他人痛苦有初步同理反應（走去安慰）","開始出現所有權意識：『我的』"]
+    },
+    alert: "18個月詞彙少於6個、不會指物溝通、不會走路，需立即評估。"
+  },
+  {
+    monthStart: 19, monthEnd: 22,
+    label: "21個月", stageLabel: "19–21個月",
+    domains: {
+      gross:    ["跑步更穩，可轉向","可踢靜止的球（較準確）","扶手上樓梯（交替腳在發展中）","可拋球（雙手向前）"],
+      fine:     ["疊積木5–6塊","模仿畫水平線","開始自行脫鞋（魔鬼氈）","翻書頁一次一頁"],
+      language: ["詞彙量約50個或更多","開始自發出現兩詞句：『媽媽來』『要水水』","使用「我」或自己名字指稱自己","理解介系詞：上面、裡面"],
+      cognitive:["分類遊戲：將玩具按類別放置","記憶多個藏物地點","假裝遊戲具有序列（先煮飯再餵飯）"],
+      social:   ["與同齡兒互動增加，仍主要平行遊戲","喜歡幫大人做家務","對規則有初步意識"]
+    },
+    alert: null
+  },
+  {
+    monthStart: 22, monthEnd: 25,
+    label: "24個月", stageLabel: "22–24個月",
+    domains: {
+      gross:    ["跑步穩定，可急停轉向","可雙腳跳離地","上下樓梯扶欄杆（雙腳同一階）","可踢移動中的球"],
+      fine:     ["疊積木6–8塊","模仿畫圓","可穿大扣子或串大珠子","用湯匙進食灑落明顯減少","可自行脫下簡單衣物"],
+      language: ["詞彙量200–300個（個體差異大）","使用兩詞以上句子溝通","可指認圖片中的物品並命名","陌生人可理解約50%的話語"],
+      cognitive:["完成4塊拼圖","配對顏色2種以上","理解大小、上下、裡外等基本概念","假裝遊戲具有連貫劇情"],
+      social:   ["開始出現聯合遊戲","模仿大人日常活動","有明確的情緒表達（高興、憤怒、悲傷）","對稱讚有反應，有自尊初步發展"]
+    },
+    alert: "24個月不使用兩詞句、詞彙少於50個、無法理解簡單指令，應轉介語言治療師及兒童職能治療師。"
+  }
+];
+
+const DOMAIN_META = {
+  gross:    { label: "粗動作", emoji: "🏃", color: "var(--green)", pale: "var(--green-pale)", border: "var(--green-border)" },
+  fine:     { label: "精細動作", emoji: "✋", color: "var(--blue)", pale: "var(--blue-pale)", border: "var(--blue-border)" },
+  language: { label: "語言溝通", emoji: "💬", color: "var(--gold)", pale: "var(--gold-pale)", border: "var(--gold-border)" },
+  cognitive:{ label: "認知感知", emoji: "🧠", color: "var(--purple)", pale: "var(--purple-pale)", border: "var(--purple-border)" },
+  social:   { label: "社會情緒", emoji: "❤️", color: "var(--teal)", pale: "var(--teal-pale)", border: "var(--teal-border)" }
+};
+
+// ────────────────────────────────────────────────
+// AGE CALCULATION
+// ────────────────────────────────────────────────
+function calcAge(birthDateStr) {
+  const birth = new Date(birthDateStr);
+  const now = new Date();
+  const totalDays = Math.floor((now - birth) / 86400000);
+  const weeks = Math.floor(totalDays / 7);
+  const months = Math.floor(totalDays / 30.4375);
+  const remainWeeks = Math.floor((totalDays - months * 30.4375) / 7);
+  const totalWeeks = Math.floor(totalDays / 7);
+  return { totalDays, totalWeeks, months, remainWeeks, weeks };
+}
+
+function getMilestone(months) {
+  for (const m of MILESTONES) {
+    if (months >= m.monthStart && months < m.monthEnd) return m;
+  }
+  return MILESTONES[MILESTONES.length - 1];
+}
+
+function getUpcoming(months) {
+  return MILESTONES.filter(m => m.monthStart > months && m.monthStart <= months + 4).slice(0, 3);
+}
+
+// ────────────────────────────────────────────────
+// STORAGE
+// ────────────────────────────────────────────────
+function getChecks(babyKey) {
+  try { return JSON.parse(localStorage.getItem('checks_' + babyKey) || '{}'); } catch { return {}; }
+}
+function saveChecks(babyKey, checks) {
+  localStorage.setItem('checks_' + babyKey, JSON.stringify(checks));
+}
+function getBabyKey(name, birth) { return name.replace(/\s/g,'') + '_' + birth; }
+
+// ────────────────────────────────────────────────
+// RENDER
+// ────────────────────────────────────────────────
+let currentBabyKey = '';
+let currentChecks = {};
+
+function renderApp() {
+  const name = localStorage.getItem('baby_name');
+  const birth = localStorage.getItem('baby_birth');
+  if (!name || !birth) { showSetup(); return; }
+
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+
+  const age = calcAge(birth);
+  currentBabyKey = getBabyKey(name, birth);
+  currentChecks = getChecks(currentBabyKey);
+
+  // Topbar
+  document.getElementById('display-name').textContent = name + ' 的發展追蹤';
+  document.getElementById('display-age').textContent = `${age.months}m ${age.remainWeeks}w`;
+  document.getElementById('display-age-exact').textContent = `${age.months} 個月 ${age.remainWeeks} 週`;
+
+  // Progress bar
+  const pct = Math.min(100, (age.months / 24) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  const current = getMilestone(age.months);
+  document.getElementById('current-stage-label').textContent = `目前階段：${current.stageLabel}`;
+
+  // Days to next stage
+  const nextStageMonths = current.monthEnd;
+  const daysToNext = Math.round((nextStageMonths * 30.4375) - age.totalDays);
+  document.getElementById('progress-desc').textContent =
+    age.months >= 24
+      ? '已達 24 個月追蹤終點 🎉'
+      : `距離下一個發展階段（${nextStageMonths}個月）還有約 ${daysToNext} 天`;
+
+  // Alert
+  const alertEl = document.getElementById('alert-strip');
+  if (current.alert) {
+    alertEl.textContent = '⚠️ 警示指標：' + current.alert;
+    alertEl.classList.add('visible');
+  } else {
+    alertEl.classList.remove('visible');
+  }
+
+  // Todo card
+  document.getElementById('todo-title').textContent =
+    `${current.stageLabel} 發展任務`;
+  document.getElementById('todo-subtitle').textContent =
+    `寶寶目前 ${age.months} 個月 ${age.remainWeeks} 週（共 ${age.totalDays} 天），以下是這個階段觀察的發展行為。點擊項目可勾選已觀察到的行為。`;
+
+  const domainsEl = document.getElementById('todo-domains');
+  domainsEl.innerHTML = '';
+
+  Object.entries(current.domains).forEach(([key, items]) => {
+    const meta = DOMAIN_META[key];
+    const section = document.createElement('div');
+    section.className = 'domain-section';
+
+    const label = document.createElement('div');
+    label.className = 'domain-label';
+    label.style.color = meta.color;
+    label.innerHTML = `<div class="domain-pip" style="background:${meta.color}"></div>${meta.emoji} ${meta.label}`;
+    section.appendChild(label);
+
+    items.forEach((text, idx) => {
+      const itemKey = key + '_' + idx;
+      const isDone = !!currentChecks[current.monthStart + '_' + itemKey];
+      const item = document.createElement('div');
+      item.className = 'todo-item' + (isDone ? ' done' : '');
+      item.innerHTML = `<div class="todo-checkbox"></div><div class="todo-text">${text}</div>`;
+      item.addEventListener('click', () => {
+        const k = current.monthStart + '_' + itemKey;
+        currentChecks[k] = !currentChecks[k];
+        saveChecks(currentBabyKey, currentChecks);
+        item.classList.toggle('done');
+      });
+      section.appendChild(item);
+    });
+
+    domainsEl.appendChild(section);
+  });
+
+  // Upcoming
+  const upcoming = getUpcoming(age.months);
+  const upcomingGrid = document.getElementById('upcoming-grid');
+  upcomingGrid.innerHTML = '';
+
+  if (upcoming.length === 0) {
+    document.getElementById('upcoming-title').style.display = 'none';
+  } else {
+    document.getElementById('upcoming-title').style.display = '';
+    upcoming.forEach(m => {
+      const card = document.createElement('div');
+      card.className = 'upcoming-card';
+      const allItems = Object.values(m.domains).flat().slice(0, 5);
+      card.innerHTML = `
+        <div class="uc-month">${m.monthStart}–${m.monthEnd} 個月</div>
+        <div class="uc-label">${m.label} 階段即將到來</div>
+        <ul>${allItems.map(i => `<li>${i}</li>`).join('')}</ul>
+      `;
+      upcomingGrid.appendChild(card);
+    });
+  }
+}
+
+// ────────────────────────────────────────────────
+// SETUP & NAV
+// ────────────────────────────────────────────────
+function showSetup() {
+  document.getElementById('setup-screen').style.display = 'flex';
+  document.getElementById('app-screen').style.display = 'none';
+  // Pre-fill if exists
+  const name = localStorage.getItem('baby_name');
+  const birth = localStorage.getItem('baby_birth');
+  if (name) document.getElementById('baby-name-input').value = name;
+  if (birth) document.getElementById('birth-date-input').value = birth;
+}
+
+function saveAndStart() {
+  const name = document.getElementById('baby-name-input').value.trim();
+  const birth = document.getElementById('birth-date-input').value;
+  if (!name) { alert('請輸入寶寶的名字 🌿'); return; }
+  if (!birth) { alert('請選擇出生日期 📅'); return; }
+  const bd = new Date(birth);
+  if (bd > new Date()) { alert('出生日期不能在未來 ⏳'); return; }
+  localStorage.setItem('baby_name', name);
+  localStorage.setItem('baby_birth', birth);
+  renderApp();
+}
+
+function changeProfile() { showSetup(); }
+
+function resetChecks() {
+  if (confirm('確定要清除所有勾選記錄嗎？')) {
+    currentChecks = {};
+    saveChecks(currentBabyKey, {});
+    renderApp();
+  }
+}
+
+// ────────────────────────────────────────────────
+// INIT
+// ────────────────────────────────────────────────
+const savedName = localStorage.getItem('baby_name');
+const savedBirth = localStorage.getItem('baby_birth');
+if (savedName && savedBirth) { renderApp(); }
+else { showSetup(); }
+
+// Set max date for date input = today
+document.getElementById('birth-date-input').max = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
